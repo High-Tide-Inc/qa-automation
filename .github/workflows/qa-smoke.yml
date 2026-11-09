@@ -39,8 +39,32 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 14
+      - name: Teams alert on failure
+        if: failure() && github.event_name != 'pull_request'
+        env:
+          TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}   # Teams "Workflows" webhook for the QA channel
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          jq -n --arg site "$SITE_URL" --arg run "$RUN_URL" '{
+            type: "message",
+            attachments: [{
+              contentType: "application/vnd.microsoft.card.adaptive",
+              content: {
+                "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                type: "AdaptiveCard", version: "1.4",
+                body: [
+                  {type: "TextBlock", text: "QA smoke tests FAILED", weight: "Bolder", size: "Medium", color: "Attention"},
+                  {type: "TextBlock", text: ("Site: " + $site), wrap: true}
+                ],
+                actions: [{type: "Action.OpenUrl", title: "Open report", url: $run}]
+              }
+            }]
+          }' \
+          | curl -sS --fail-with-body "$TEAMS_WEBHOOK_URL" -H "Content-Type: application/json" -d @-
+
       - name: Email on failure (Resend)
         if: failure() && github.event_name != 'pull_request'
+        continue-on-error: true   # company mail server blocks Resend until a domain is verified
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           ALERT_FROM: ${{ secrets.QA_ALERT_FROM }}       # e.g. High Tide QA <qa@your-verified-domain>
