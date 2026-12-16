@@ -9,6 +9,10 @@ const CC_SESSION = '.auth/cc-cloudflare.json';
 
 // Shopify Crawler access signature (CC_SIGNATURE_*): added to cannacabana.com requests only, see helpers/cannacabana.ts.
 
+// Optional: PW_CHANNEL=chrome uses the installed Google Chrome, for machines where Playwright has no Chromium build (e.g. Ubuntu 20.04).
+// Video is off in that case: it needs Playwright's own ffmpeg, which is missing there too. Traces and screenshots still work.
+const PW_CHANNEL = process.env.PW_CHANNEL;
+
 /**
  * High Tide QA automation.
  * SITE_URL selects the store under test (default: Smoke Cartel live site, read-only checks only).
@@ -30,6 +34,7 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
     userAgent: 'HighTide-QA-Automation/0.1 (+internal QA smoke tests)',
+    ...(PW_CHANNEL ? { channel: PW_CHANNEL, video: 'off' as const } : {}),
   },
   projects: [
     { name: 'api', testDir: './tests/api' },
