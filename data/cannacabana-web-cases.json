@@ -1,0 +1,576 @@
+[
+ {
+  "id": "Web-01",
+  "flow": "Account",
+  "province": "Alberta",
+  "persona": "Guest",
+  "scenario": "Sign up with a unique email and the OTP sent to that address. The new user is signed in automatically and lands on the account page."
+ },
+ {
+  "id": "Web-02",
+  "flow": "Account",
+  "province": "Manitoba",
+  "persona": "Guest",
+  "scenario": "Sign up with a unique email and the OTP sent to that address. The new user is signed in automatically and lands on the account page."
+ },
+ {
+  "id": "Web-03",
+  "flow": "Account",
+  "province": "Saskatchewan",
+  "persona": "Guest",
+  "scenario": "Sign up with a unique email and the OTP sent to that address. The new user is signed in automatically and lands on the account page."
+ },
+ {
+  "id": "Web-04",
+  "flow": "Account",
+  "province": "Ontario",
+  "persona": "Guest",
+  "scenario": "Sign up with a unique email and the OTP sent to that address. The new user is signed in automatically and lands on the account page."
+ },
+ {
+  "id": "Web-05",
+  "flow": "Account",
+  "province": "British Columbia",
+  "persona": "Guest",
+  "scenario": "Sign up with a unique email and the OTP sent to that address. The new user is signed in automatically and lands on the account page."
+ },
+ {
+  "id": "Web-06",
+  "flow": "Account",
+  "province": "Alberta",
+  "persona": "Club and Elite Members",
+  "scenario": "Sign in and open the account page with each member type available in the province."
+ },
+ {
+  "id": "Web-07",
+  "flow": "Account",
+  "province": "Manitoba",
+  "persona": "Club and Elite Members",
+  "scenario": "Sign in and open the account page with each member type available in the province."
+ },
+ {
+  "id": "Web-08",
+  "flow": "Account",
+  "province": "Saskatchewan",
+  "persona": "Club and Elite Members",
+  "scenario": "Sign in and open the account page with each member type available in the province."
+ },
+ {
+  "id": "Web-09",
+  "flow": "Account",
+  "province": "Ontario",
+  "persona": "Club and Elite Members",
+  "scenario": "Sign in and open the account page with each member type available in the province."
+ },
+ {
+  "id": "Web-10",
+  "flow": "Account",
+  "province": "British Columbia",
+  "persona": "Club Member",
+  "scenario": "Sign in and open the account page with each member type available in the province."
+ },
+ {
+  "id": "Web-11",
+  "flow": "Account",
+  "province": "Alberta",
+  "persona": "Club and Elite Members",
+  "scenario": "Sign out to end the member session and return to the guest experience."
+ },
+ {
+  "id": "Web-12",
+  "flow": "Account",
+  "province": "Manitoba",
+  "persona": "Club and Elite Members",
+  "scenario": "Sign out to end the member session and return to the guest experience."
+ },
+ {
+  "id": "Web-13",
+  "flow": "Account",
+  "province": "Saskatchewan",
+  "persona": "Club and Elite Members",
+  "scenario": "Sign out to end the member session and return to the guest experience."
+ },
+ {
+  "id": "Web-14",
+  "flow": "Account",
+  "province": "Ontario",
+  "persona": "Club and Elite Members",
+  "scenario": "Sign out to end the member session and return to the guest experience."
+ },
+ {
+  "id": "Web-15",
+  "flow": "Account",
+  "province": "British Columbia",
+  "persona": "Club Member",
+  "scenario": "Sign out to end the member session and return to the guest experience."
+ },
+ {
+  "id": "Web-16",
+  "flow": "Catalog",
+  "province": "Alberta",
+  "persona": "All available personas",
+  "scenario": "Open every category offered by the selected store and verify that each category displays its product listings."
+ },
+ {
+  "id": "Web-17",
+  "flow": "Catalog",
+  "province": "Manitoba",
+  "persona": "All available personas",
+  "scenario": "Open every category offered by the selected store and verify that each category displays its product listings."
+ },
+ {
+  "id": "Web-18",
+  "flow": "Catalog",
+  "province": "Saskatchewan",
+  "persona": "All available personas",
+  "scenario": "Open every category offered by the selected store and verify that each category displays its product listings."
+ },
+ {
+  "id": "Web-19",
+  "flow": "Catalog",
+  "province": "Ontario",
+  "persona": "All available personas",
+  "scenario": "Open every category offered by the selected store and verify that each category displays its product listings."
+ },
+ {
+  "id": "Web-20",
+  "flow": "Catalog",
+  "province": "British Columbia",
+  "persona": "All available personas",
+  "scenario": "Open every category offered by the selected store and verify that each category displays its product listings."
+ },
+ {
+  "id": "Web-21",
+  "flow": "Store locator",
+  "province": "Alberta",
+  "persona": "All available personas",
+  "scenario": "Find and select a store in the province through the store locator."
+ },
+ {
+  "id": "Web-22",
+  "flow": "Store locator",
+  "province": "Manitoba",
+  "persona": "All available personas",
+  "scenario": "Find and select a store in the province through the store locator."
+ },
+ {
+  "id": "Web-23",
+  "flow": "Store locator",
+  "province": "Saskatchewan",
+  "persona": "All available personas",
+  "scenario": "Find and select a store in the province through the store locator."
+ },
+ {
+  "id": "Web-24",
+  "flow": "Store locator",
+  "province": "Ontario",
+  "persona": "All available personas",
+  "scenario": "Find and select a store in the province through the store locator."
+ },
+ {
+  "id": "Web-25",
+  "flow": "Store locator",
+  "province": "British Columbia",
+  "persona": "All available personas",
+  "scenario": "Find and select a store in the province through the store locator."
+ },
+ {
+  "id": "Web-26",
+  "flow": "Pricing",
+  "province": "Alberta",
+  "persona": "All available personas",
+  "scenario": "For the same product, verify that the Guest Market Price is highest, followed by the Club Member Price and the Elite Price."
+ },
+ {
+  "id": "Web-27",
+  "flow": "Pricing",
+  "province": "Manitoba",
+  "persona": "All available personas",
+  "scenario": "For the same product, verify that the Guest Market Price is highest, followed by the Club Member Price and the Elite Price."
+ },
+ {
+  "id": "Web-28",
+  "flow": "Pricing",
+  "province": "Saskatchewan",
+  "persona": "All available personas",
+  "scenario": "For the same product, verify that the Guest Market Price is highest, followed by the Club Member Price and the Elite Price."
+ },
+ {
+  "id": "Web-29",
+  "flow": "Pricing",
+  "province": "Ontario",
+  "persona": "All available personas",
+  "scenario": "For the same product, verify that the Guest Market Price is highest, followed by the Club Member Price and the Elite Price."
+ },
+ {
+  "id": "Web-30",
+  "flow": "Pricing",
+  "province": "British Columbia",
+  "persona": "Guest and Club Member",
+  "scenario": "For a product with both prices, verify that the Guest sees Market Price and the Club Member sees the lower Member Price. The Elite pricing tier is available. Elite membership is unavailable in British Columbia."
+ },
+ {
+  "id": "Web-31",
+  "flow": "Elite exclusives",
+  "province": "Alberta",
+  "persona": "Guest and Club Member",
+  "scenario": "Verify that Guests and Club Members see “Join Now” on Elite-exclusive products and cannot purchase those products."
+ },
+ {
+  "id": "Web-32",
+  "flow": "Elite exclusives",
+  "province": "Manitoba",
+  "persona": "Guest and Club Member",
+  "scenario": "Verify that Guests and Club Members can proceed to checkout with Elite-exclusive products at Market Price and Member Price, respectively."
+ },
+ {
+  "id": "Web-33",
+  "flow": "Elite exclusives",
+  "province": "Saskatchewan",
+  "persona": "Guest and Club Member",
+  "scenario": "Verify that Guests and Club Members can proceed to checkout with Elite-exclusive products at Market Price and Member Price, respectively."
+ },
+ {
+  "id": "Web-34",
+  "flow": "Elite exclusives",
+  "province": "Ontario",
+  "persona": "Guest and Club Member",
+  "scenario": "Verify that Guests and Club Members can proceed to checkout with Elite-exclusive products at Market Price and Member Price, respectively."
+ },
+ {
+  "id": "Web-35",
+  "flow": "Elite exclusives",
+  "province": "Alberta",
+  "persona": "Elite Member",
+  "scenario": "Verify that Elite Members can proceed to checkout with Elite-exclusive products at Elite Price."
+ },
+ {
+  "id": "Web-36",
+  "flow": "Elite exclusives",
+  "province": "Manitoba",
+  "persona": "Elite Member",
+  "scenario": "Verify that Elite Members can proceed to checkout with Elite-exclusive products at Elite Price."
+ },
+ {
+  "id": "Web-37",
+  "flow": "Elite exclusives",
+  "province": "Saskatchewan",
+  "persona": "Elite Member",
+  "scenario": "Verify that Elite Members can proceed to checkout with Elite-exclusive products at Elite Price."
+ },
+ {
+  "id": "Web-38",
+  "flow": "Elite exclusives",
+  "province": "Ontario",
+  "persona": "Elite Member",
+  "scenario": "Verify that Elite Members can proceed to checkout with Elite-exclusive products at Elite Price."
+ },
+ {
+  "id": "Web-39",
+  "flow": "Elite exclusives",
+  "province": "British Columbia",
+  "persona": "Guest and Club Member",
+  "scenario": "Verify that Elite-exclusive products are hidden from Guests and Club Members."
+ },
+ {
+  "id": "Web-40",
+  "flow": "Cart pricing",
+  "province": "Alberta",
+  "persona": "Club Member to Guest",
+  "scenario": "Sign out and verify that items stay in the cart and their prices automatically update from Member Price to Market Price."
+ },
+ {
+  "id": "Web-41",
+  "flow": "Cart pricing",
+  "province": "Manitoba",
+  "persona": "Club Member to Guest",
+  "scenario": "Sign out and verify that items stay in the cart and their prices automatically update from Member Price to Market Price."
+ },
+ {
+  "id": "Web-42",
+  "flow": "Cart pricing",
+  "province": "Saskatchewan",
+  "persona": "Club Member to Guest",
+  "scenario": "Sign out and verify that items stay in the cart and their prices automatically update from Member Price to Market Price."
+ },
+ {
+  "id": "Web-43",
+  "flow": "Cart pricing",
+  "province": "Ontario",
+  "persona": "Club Member to Guest",
+  "scenario": "Sign out and verify that items stay in the cart and their prices automatically update from Member Price to Market Price."
+ },
+ {
+  "id": "Web-44",
+  "flow": "Cart pricing",
+  "province": "British Columbia",
+  "persona": "Club Member to Guest",
+  "scenario": "Sign out and verify that items stay in the cart and their prices automatically update from Member Price to Market Price."
+ },
+ {
+  "id": "Web-45",
+  "flow": "Cart pricing",
+  "province": "Alberta",
+  "persona": "Guest to Club Member",
+  "scenario": "Sign in as a Club Member and verify that items from the guest cart are preserved and eligible prices automatically update from Market Price to Member Price."
+ },
+ {
+  "id": "Web-46",
+  "flow": "Cart pricing",
+  "province": "Manitoba",
+  "persona": "Guest to Club Member",
+  "scenario": "Sign in as a Club Member and verify that items from the guest cart are preserved and eligible prices automatically update from Market Price to Member Price."
+ },
+ {
+  "id": "Web-47",
+  "flow": "Cart pricing",
+  "province": "Saskatchewan",
+  "persona": "Guest to Club Member",
+  "scenario": "Sign in as a Club Member and verify that items from the guest cart are preserved and eligible prices automatically update from Market Price to Member Price."
+ },
+ {
+  "id": "Web-48",
+  "flow": "Cart pricing",
+  "province": "Ontario",
+  "persona": "Guest to Club Member",
+  "scenario": "Sign in as a Club Member and verify that items from the guest cart are preserved and eligible prices automatically update from Market Price to Member Price."
+ },
+ {
+  "id": "Web-49",
+  "flow": "Cart pricing",
+  "province": "British Columbia",
+  "persona": "Guest to Club Member",
+  "scenario": "Sign in as a Club Member and verify that items from the guest cart are preserved and eligible prices automatically update from Market Price to Member Price."
+ },
+ {
+  "id": "Web-50",
+  "flow": "Cart pricing",
+  "province": "Alberta",
+  "persona": "Guest to Elite Member",
+  "scenario": "Sign in as an Elite Member and verify that items from the guest cart are preserved and eligible prices automatically update from Market Price to Elite Price."
+ },
+ {
+  "id": "Web-51",
+  "flow": "Cart pricing",
+  "province": "Manitoba",
+  "persona": "Guest to Elite Member",
+  "scenario": "Sign in as an Elite Member and verify that items from the guest cart are preserved and eligible prices automatically update from Market Price to Elite Price."
+ },
+ {
+  "id": "Web-52",
+  "flow": "Cart pricing",
+  "province": "Saskatchewan",
+  "persona": "Guest to Elite Member",
+  "scenario": "Sign in as an Elite Member and verify that items from the guest cart are preserved and eligible prices automatically update from Market Price to Elite Price."
+ },
+ {
+  "id": "Web-53",
+  "flow": "Cart pricing",
+  "province": "Ontario",
+  "persona": "Guest to Elite Member",
+  "scenario": "Sign in as an Elite Member and verify that items from the guest cart are preserved and eligible prices automatically update from Market Price to Elite Price."
+ },
+ {
+  "id": "Web-54",
+  "flow": "Cart pricing",
+  "province": "Alberta",
+  "persona": "Club Member",
+  "scenario": "Adding Elite membership to the cart should unlock Elite-exclusive products immediately so the Club Member can add them to the same cart. Eligible cart products start at Member Price and update to Elite Price when an Elite membership is added to the same cart."
+ },
+ {
+  "id": "Web-55",
+  "flow": "Cart pricing",
+  "province": "Manitoba",
+  "persona": "Club Member",
+  "scenario": "Eligible cart products start at Member Price and update to Elite Price when an Elite membership is added to the same cart."
+ },
+ {
+  "id": "Web-56",
+  "flow": "Cart pricing",
+  "province": "Saskatchewan",
+  "persona": "Club Member",
+  "scenario": "Eligible cart products start at Member Price and update to Elite Price when an Elite membership is added to the same cart."
+ },
+ {
+  "id": "Web-57",
+  "flow": "Cart pricing",
+  "province": "Ontario",
+  "persona": "Club Member",
+  "scenario": "Eligible cart products start at Member Price and update to Elite Price when an Elite membership is added to the same cart."
+ },
+ {
+  "id": "Web-58",
+  "flow": "Store switching",
+  "province": "Alberta",
+  "persona": "All available personas",
+  "scenario": "Switch to another store using the store selector and verify that the existing cart clears."
+ },
+ {
+  "id": "Web-59",
+  "flow": "Store switching",
+  "province": "Manitoba",
+  "persona": "All available personas",
+  "scenario": "Switch to another store using the store selector and verify that the existing cart clears."
+ },
+ {
+  "id": "Web-60",
+  "flow": "Store switching",
+  "province": "Saskatchewan",
+  "persona": "All available personas",
+  "scenario": "Switch to another store using the store selector and verify that the existing cart clears."
+ },
+ {
+  "id": "Web-61",
+  "flow": "Store switching",
+  "province": "Ontario",
+  "persona": "All available personas",
+  "scenario": "Switch to another store using the store selector and verify that the existing cart clears."
+ },
+ {
+  "id": "Web-62",
+  "flow": "Store switching",
+  "province": "British Columbia",
+  "persona": "All available personas",
+  "scenario": "Switch to another store using the store selector and verify that the existing cart clears."
+ },
+ {
+  "id": "Web-63",
+  "flow": "Store switching",
+  "province": "Alberta",
+  "persona": "All available personas",
+  "scenario": "Switch to another store from the store selection page and verify that the existing cart clears."
+ },
+ {
+  "id": "Web-64",
+  "flow": "Store switching",
+  "province": "Manitoba",
+  "persona": "All available personas",
+  "scenario": "Switch to another store from the store selection page and verify that the existing cart clears."
+ },
+ {
+  "id": "Web-65",
+  "flow": "Store switching",
+  "province": "Saskatchewan",
+  "persona": "All available personas",
+  "scenario": "Switch to another store from the store selection page and verify that the existing cart clears."
+ },
+ {
+  "id": "Web-66",
+  "flow": "Store switching",
+  "province": "Ontario",
+  "persona": "All available personas",
+  "scenario": "Switch to another store from the store selection page and verify that the existing cart clears."
+ },
+ {
+  "id": "Web-67",
+  "flow": "Store switching",
+  "province": "British Columbia",
+  "persona": "All available personas",
+  "scenario": "Switch to another store from the store selection page and verify that the existing cart clears."
+ },
+ {
+  "id": "Web-68",
+  "flow": "Checkout",
+  "province": "Alberta",
+  "persona": "All available personas",
+  "scenario": "Verify that checkout at a Pickup-only store offers Pickup as the sole fulfillment option."
+ },
+ {
+  "id": "Web-69",
+  "flow": "Checkout",
+  "province": "Manitoba",
+  "persona": "All available personas",
+  "scenario": "Verify that checkout at a Pickup-only store offers Pickup as the sole fulfillment option."
+ },
+ {
+  "id": "Web-70",
+  "flow": "Checkout",
+  "province": "Saskatchewan",
+  "persona": "All available personas",
+  "scenario": "Verify that checkout at a Pickup-only store offers Pickup as the sole fulfillment option."
+ },
+ {
+  "id": "Web-71",
+  "flow": "Checkout",
+  "province": "Ontario",
+  "persona": "All available personas",
+  "scenario": "Verify that checkout at a Pickup-only store offers Pickup as the sole fulfillment option."
+ },
+ {
+  "id": "Web-72",
+  "flow": "Checkout",
+  "province": "British Columbia",
+  "persona": "All available personas",
+  "scenario": "Verify that checkout at a Pickup-only store offers Pickup as the sole fulfillment option."
+ },
+ {
+  "id": "Web-73",
+  "flow": "Checkout",
+  "province": "Alberta",
+  "persona": "All available personas",
+  "scenario": "Verify that checkout at an Express Delivery-enabled location offers both Pickup and Express Delivery."
+ },
+ {
+  "id": "Web-74",
+  "flow": "Checkout",
+  "province": "Manitoba",
+  "persona": "All available personas",
+  "scenario": "Verify that checkout at an Express Delivery-enabled location offers both Pickup and Express Delivery."
+ },
+ {
+  "id": "Web-75",
+  "flow": "Checkout",
+  "province": "Saskatchewan",
+  "persona": "All available personas",
+  "scenario": "Verify that checkout at an Express Delivery-enabled location offers both Pickup and Express Delivery."
+ },
+ {
+  "id": "Web-76",
+  "flow": "Checkout",
+  "province": "Ontario",
+  "persona": "All available personas",
+  "scenario": "Verify that checkout at an Express Delivery-enabled location offers both Pickup and Express Delivery."
+ },
+ {
+  "id": "Web-77",
+  "flow": "Checkout",
+  "province": "British Columbia",
+  "persona": "All available personas",
+  "scenario": "Verify that checkout at an Express Delivery-enabled location offers both Pickup and Express Delivery."
+ },
+ {
+  "id": "Web-78",
+  "flow": "Checkout",
+  "province": "Alberta",
+  "persona": "All available personas",
+  "scenario": "Select Express Delivery and verify that street address, postal code, city, and province fields appear."
+ },
+ {
+  "id": "Web-79",
+  "flow": "Checkout",
+  "province": "Manitoba",
+  "persona": "All available personas",
+  "scenario": "Select Express Delivery and verify that street address, postal code, city, and province fields appear."
+ },
+ {
+  "id": "Web-80",
+  "flow": "Checkout",
+  "province": "Saskatchewan",
+  "persona": "All available personas",
+  "scenario": "Select Express Delivery and verify that street address, postal code, city, and province fields appear."
+ },
+ {
+  "id": "Web-81",
+  "flow": "Checkout",
+  "province": "Ontario",
+  "persona": "All available personas",
+  "scenario": "Select Express Delivery and verify that street address, postal code, city, and province fields appear."
+ },
+ {
+  "id": "Web-82",
+  "flow": "Checkout",
+  "province": "British Columbia",
+  "persona": "All available personas",
+  "scenario": "Select Express Delivery and verify that street address, postal code, city, and province fields appear."
+ }
+]

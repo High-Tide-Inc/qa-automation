@@ -1,4 +1,13 @@
 import { defineConfig, devices } from '@playwright/test';
+import fs from 'node:fs';
+
+// Local runs read qa-automation/.env (values are never printed). CI passes the same names as GitHub secrets.
+if (fs.existsSync('.env')) process.loadEnvFile('.env');
+
+// Optional: Cloudflare clearance from a person-verified session (npm run cc:session). Local runs only.
+const CC_SESSION = '.auth/cc-cloudflare.json';
+
+// Shopify Crawler access signature (CC_SIGNATURE_*): added to cannacabana.com requests only, see helpers/cannacabana.ts.
 
 /**
  * High Tide QA automation.
@@ -26,5 +35,18 @@ export default defineConfig({
     { name: 'api', testDir: './tests/api' },
     { name: 'desktop-chrome', testDir: './tests/frontend', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile-chrome', testDir: './tests/frontend', use: { ...devices['Pixel 7'] } },
+    // Canna Cabana web storefront (live production, read-only). Run with: npm run test:cc
+    {
+      name: 'cc-web',
+      testDir: './tests/cannacabana',
+      fullyParallel: false,
+      use: {
+        ...devices['Desktop Chrome'],
+        baseURL: 'https://cannacabana.com',
+        userAgent: 'HighTide-QA-Automation/0.1 (+internal QA smoke tests)',
+        viewport: { width: 1280, height: 900 },
+        ...(fs.existsSync(CC_SESSION) ? { storageState: CC_SESSION } : {}),
+      },
+    },
   ],
 });

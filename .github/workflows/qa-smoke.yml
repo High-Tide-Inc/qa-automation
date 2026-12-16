@@ -31,7 +31,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - name: Run smoke tests
-        run: npx playwright test --grep @smoke
+        run: npx playwright test --grep @smoke --project=api --project=desktop-chrome --project=mobile-chrome
       - name: Upload report
         if: always()
         uses: actions/upload-artifact@v4

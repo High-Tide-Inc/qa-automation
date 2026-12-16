@@ -5,9 +5,12 @@
   "description": "High Tide QA automation (Playwright): frontend smoke/regression and storefront API checks",
   "scripts": {
     "test": "playwright test",
-    "test:smoke": "playwright test --grep @smoke",
+    "test:smoke": "playwright test --grep @smoke --project=api --project=desktop-chrome --project=mobile-chrome",
     "test:api": "playwright test --project=api",
     "test:frontend": "playwright test --project=desktop-chrome --project=mobile-chrome",
+    "test:cc": "playwright test --project=cc-web",
+    "cc:session": "node scripts/cc-session.mjs",
+    "cc:report": "node scripts/cc-report.mjs test-results/results.json cc-report",
     "report": "playwright show-report"
   },
   "devDependencies": {

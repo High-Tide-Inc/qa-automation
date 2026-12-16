@@ -43,12 +43,24 @@ export async function openStore(page: Page, path = '/'): Promise<void> {
   await dismissPopups(page);
 }
 
-/** Pick the handle of an available product from the public storefront API (read-only). */
+/**
+ * Pick the handle of an available product (read-only).
+ * Tries the public products.json once. Shopify rate-limits that endpoint (HTTP 429), so if it
+ * is not available we fall back to what a customer does: open the in-stock collection listing
+ * and take the first product link.
+ */
 export async function firstAvailableProductHandle(page: Page): Promise<string> {
   const res = await page.request.get('/products.json?limit=50');
-  expect(res.status()).toBe(200);
-  const { products } = await res.json();
-  const p = products.find((x: any) => x.variants?.some((v: any) => v.available));
-  expect(p, 'at least one available product').toBeTruthy();
-  return p.handle;
+  if (res.status() === 200) {
+    const { products } = await res.json();
+    const p = products.find((x: any) => x.variants?.some((v: any) => v.available));
+    if (p) return p.handle;
+  }
+  await openStore(page, '/collections/all?filter.v.availability=1');
+  const link = page.locator('main a[href*="/products/"]:visible, #MainContent a[href*="/products/"]:visible').first();
+  await expect(link, 'a product link on the collection page').toBeVisible();
+  const href = (await link.getAttribute('href')) ?? '';
+  const handle = href.split('/products/')[1]?.split(/[?#/]/)[0];
+  expect(handle, `product handle from ${href}`).toBeTruthy();
+  return handle!;
 }
