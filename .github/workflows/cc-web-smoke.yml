@@ -67,7 +67,7 @@ jobs:
                     {title: "Test cases", value: (.total.cases|tostring)},
                     {title: "Passed", value: (.total.passed|tostring)},
                     {title: "Failed", value: (.total.failed|tostring)},
-                    {title: "Blocked by Cloudflare", value: (.total.blocked|tostring)},
+                    {title: "Blocked by bot check", value: (.total.blocked|tostring)},
                     {title: "Not automated yet", value: (.total.pending|tostring)}
                   ]},
                   {type: "TextBlock", text: "By province", weight: "Bolder"},
@@ -81,3 +81,23 @@ jobs:
             }]
           }' cc-report/cc-summary.json \
           | curl -sS --fail-with-body "$TEAMS_WEBHOOK_URL" -H "Content-Type: application/json" -d @-
+
+      # Daily summary by email (every run), same layout as the manual QA report
+      - name: Email daily summary (Resend)
+        if: always() && github.event_name != 'pull_request'
+        continue-on-error: true   # needs a sender domain verified in Resend
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ALERT_FROM: ${{ secrets.QA_ALERT_FROM }}
+          ALERT_TO: ${{ secrets.QA_ALERT_EMAILS }}       # comma-separated
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          SUBJECT=$(jq -r '"Canna Cabana web smoke tests \(.runAt[0:10]): \(.total.passed) passed, \(.total.failed) failed, \(.total.blocked) blocked"' cc-report/cc-summary.json)
+          jq -n --arg from "$ALERT_FROM" --arg to "$ALERT_TO" --arg subject "$SUBJECT" --arg run "$RUN_URL" \
+                --rawfile html cc-report/cc-summary.html \
+                '{from: $from, to: ($to | split(",") | map(gsub("^\\s+|\\s+$"; ""))), subject: $subject,
+                  html: ($html | sub("</body>"; "<p>Full report and screenshots: <a href=\"\($run)\">\($run)</a></p></body>"))}' \
+          | curl -sS --fail-with-body https://api.resend.com/emails \
+              -H "Authorization: Bearer $RESEND_API_KEY" \
+              -H "Content-Type: application/json" \
+              -d @-

@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import {
   PROVINCE_NAMES, ProvinceCode, STORES, addFirstProductToCart, cartItemCount, enterStore,
-  openHeaderStoreSelector, openStoreLocator, shopNowFromLocator, switchStoreBy,
+  findStoreInHeaderSelector, openHeaderStoreSelector, openStoreLocator, shopNowFromLocator, switchStoreBy,
 } from '../../helpers/cannacabana';
 
 /**
@@ -25,14 +25,8 @@ test.describe('Canna Cabana store switching', { tag: ['@cc', '@smoke', '@store-s
       expect(await addFirstProductToCart(page), 'items in cart before switching').toBeGreaterThan(0);
 
       const modal = await openHeaderStoreSelector(page);
-      // The store card is the innermost element holding both the store name and a "Shop Here" button.
-      const card = modal
-        .locator('li, div')
-        .filter({ hasText: target.name })
-        .filter({ has: page.getByRole('button', { name: /shop here/i }) })
-        .last();
-      await expect(card, `${target.name} offered in the header store selector`).toBeVisible();
-      await switchStoreBy(page, card.getByRole('button', { name: /shop here/i }).first(), target.id);
+      const shopHere = await findStoreInHeaderSelector(page, modal, target);
+      await switchStoreBy(page, shopHere, target.id);
 
       await expect.poll(() => cartItemCount(page), { message: 'cart is empty after switching store' }).toBe(0);
     });

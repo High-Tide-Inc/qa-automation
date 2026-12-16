@@ -20,8 +20,8 @@ const walk = (suite) => {
     for (const t of spec.tests || []) {
       const last = (t.results || []).at(-1);
       let status = 'Not automated';
-      const blocked = (t.annotations || []).some(a => a.type === 'skip' && /cloudflare/i.test(a.description || ''));
-      if (blocked) status = 'Blocked (Cloudflare)';
+      const blocked = (t.annotations || []).some(a => a.type === 'skip' && /blocked by/i.test(a.description || ''));
+      if (blocked) status = 'Blocked (bot check)';
       else if (t.status === 'skipped' || !last) status = 'Not automated';
       else if (t.status === 'expected') status = 'Passed';
       else if (t.status === 'flaky') status = 'Passed';
@@ -40,7 +40,7 @@ const count = (list) => ({
   cases: list.length,
   passed: list.filter(r => r.status === 'Passed').length,
   failed: list.filter(r => r.status === 'Failed').length,
-  blocked: list.filter(r => r.status === 'Blocked (Cloudflare)').length,
+  blocked: list.filter(r => r.status === 'Blocked (bot check)').length,
   pending: list.filter(r => r.status === 'Not automated').length,
 });
 const total = count(rows);
@@ -56,7 +56,7 @@ fs.writeFileSync(path.join(outDir, 'cc-summary.json'), JSON.stringify({ runAt, t
 const md = [
   `**Canna Cabana web smoke tests: ${runAt}**`,
   ``,
-  `Automated: ${total.cases - total.pending} of ${total.cases} cases. Passed: ${total.passed}. Failed: ${total.failed}. Blocked by Cloudflare: ${total.blocked}. Not automated yet: ${total.pending}.`,
+  `Automated: ${total.cases - total.pending} of ${total.cases} cases. Passed: ${total.passed}. Failed: ${total.failed}. Blocked by bot check: ${total.blocked}. Not automated yet: ${total.pending}.`,
   ``,
   `| Province | Cases | Passed | Failed | Blocked | Not automated |`, `|---|---|---|---|---|---|`,
   ...byProvince.map(x => `| ${x.name} | ${x.cases} | ${x.passed} | ${x.failed} | ${x.blocked} | ${x.pending} |`),
@@ -76,7 +76,7 @@ h1{font-size:22px;margin-bottom:4px}h2{font-size:16px;margin-top:28px}.sub{color
 .k{display:inline-block;margin:12px 24px 0 0}.k b{display:block;font-size:26px}
 table{border-collapse:collapse;width:100%;margin-top:8px}th,td{border:1px solid #BFBFBF;padding:6px 8px;text-align:left;vertical-align:top}th{background:#E7E6E6}</style></head><body>
 <h1>Canna Cabana Web Smoke Tests</h1><div class="sub">Automated run: ${esc(runAt)} · Site: cannacabana.com (read-only: no orders, payments or account changes)</div>
-<div><span class="k"><b>${total.cases}</b>Test cases</span><span class="k"><b>${total.passed}</b>Passed</span><span class="k"><b>${total.failed}</b>Failed</span><span class="k"><b>${total.blocked}</b>Blocked by Cloudflare</span><span class="k"><b>${total.pending}</b>Not automated yet</span></div>
+<div><span class="k"><b>${total.cases}</b>Test cases</span><span class="k"><b>${total.passed}</b>Passed</span><span class="k"><b>${total.failed}</b>Failed</span><span class="k"><b>${total.blocked}</b>Blocked by bot check</span><span class="k"><b>${total.pending}</b>Not automated yet</span></div>
 <h2>Results by province</h2>${tbl(['Province', 'Cases', 'Passed', 'Failed', 'Blocked', 'Not automated'], byProvince.map(x => [x.name, x.cases, x.passed, x.failed, x.blocked, x.pending]))}
 <h2>Results by flow</h2>${tbl(['Flow', 'Cases', 'Passed', 'Failed', 'Blocked', 'Not automated'], byFlow.map(x => [x.name, x.cases, x.passed, x.failed, x.blocked, x.pending]))}
 ${failed.length ? `<h2>Failed</h2>${tbl(['Case ID', 'Flow', 'Province', 'Error'], failed.map(r => [r.id, r.flow, r.province, r.error]))}` : ''}

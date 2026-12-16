@@ -48,6 +48,7 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         baseURL: 'https://cannacabana.com',
+        actionTimeout: 30_000, // a blocked click fails in 30 s instead of hanging until the test timeout
         userAgent: 'HighTide-QA-Automation/0.1 (+internal QA smoke tests)',
         viewport: { width: 1280, height: 900 },
         ...(fs.existsSync(CC_SESSION) ? { storageState: CC_SESSION } : {}),

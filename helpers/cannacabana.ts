@@ -18,6 +18,8 @@ export const PROVINCE_NAMES: Record<ProvinceCode, string> = {
 export interface Store {
   id: string;
   name: string;
+  /** Postal code of the store, used to find it in the header store selector's search. */
+  postal?: string;
 }
 
 /**
@@ -29,27 +31,27 @@ export interface Store {
 export const STORES: Record<ProvinceCode, { pickupOnly: Store; switchTo: Store; express: Store | null }> = {
   AB: {
     pickupOnly: { id: '3125', name: '124th Street' },
-    switchTo: { id: '3157', name: '111th Avenue' },
+    switchTo: { id: '3157', name: '111th Avenue', postal: 'T5M 4C9' },
     express: { id: '3119', name: 'Beltline' },
   },
   MB: {
     pickupOnly: { id: '3137', name: 'Grant' },
-    switchTo: { id: '3189', name: 'Portage' },
+    switchTo: { id: '3189', name: 'Portage', postal: 'R3J 0L4' },
     express: null,
   },
   SK: {
     pickupOnly: { id: '3966', name: 'Coronation Park' },
-    switchTo: { id: '3683', name: 'Victoria Square' },
+    switchTo: { id: '3683', name: 'Victoria Square', postal: 'S4N 6E4' },
     express: null,
   },
   ON: {
     pickupOnly: { id: '3136', name: 'Front Street' },
-    switchTo: { id: '3121', name: 'Leaside' },
+    switchTo: { id: '3121', name: 'Leaside', postal: 'M4G 3C1' },
     express: null,
   },
   BC: {
     pickupOnly: { id: '5339', name: 'Davie Street' },
-    switchTo: { id: '4897', name: 'Cranbrook' },
+    switchTo: { id: '4897', name: 'Cranbrook', postal: 'V1C 3S6' },
     express: { id: '4704', name: 'Vancouver - Yaletown' },
   },
 };
@@ -67,9 +69,10 @@ export const STORES: Record<ProvinceCode, { pickupOnly: Store; switchTo: Store; 
 const SIGNATURE_HEADERS: Record<string, string> | undefined =
   process.env.CC_SIGNATURE_INPUT && process.env.CC_SIGNATURE && process.env.CC_SIGNATURE_AGENT
     ? {
-        'signature-input': process.env.CC_SIGNATURE_INPUT,
-        signature: process.env.CC_SIGNATURE,
-        'signature-agent': process.env.CC_SIGNATURE_AGENT,
+        'signature-input': process.env.CC_SIGNATURE_INPUT.trim(),
+        signature: process.env.CC_SIGNATURE.trim(),
+        // Shopify wants the quotes ("https://shopify.com"); .env parsing strips them, so add them back.
+        'signature-agent': process.env.CC_SIGNATURE_AGENT.trim().replace(/^"?(.*?)"?$/, '"$1"'),
       }
     : undefined;
 
@@ -87,10 +90,11 @@ export async function blockHeavyRequests(page: Page): Promise<void> {
 }
 
 /**
- * Pause between page loads. The site sits behind Cloudflare, which answers fast automated page
- * loads with HTTP 429 "Verifying your connection". Override with CC_PACE_MS.
+ * Pause between page loads. Shopify's bot protection answers fast unsigned page loads with
+ * HTTP 429 "Verifying your connection". With the Crawler access signature 5 s is enough
+ * (20 of 20 passed on 16 Dec 2026); without it, 20 s. Override with CC_PACE_MS.
  */
-const PACE_MS = Number(process.env.CC_PACE_MS ?? 20_000);
+const PACE_MS = Number(process.env.CC_PACE_MS ?? (SIGNATURE_HEADERS ? 5_000 : 20_000));
 let lastNavigation = 0;
 export async function pace(page: Page): Promise<void> {
   const wait = lastNavigation + PACE_MS - Date.now();
@@ -100,6 +104,15 @@ export async function pace(page: Page): Promise<void> {
 
 /** Close the promo popup (gift guide etc.) whenever it appears over the page. */
 export async function autoClosePromoPopups(page: Page): Promise<void> {
+  // The gift guide popup appears a few seconds after load and, when closed, also closes the header store
+  // selector. Start each page as if the visitor had already dismissed it (the site's own session flag).
+  await page.addInitScript(() => {
+    try {
+      if (location.hostname.endsWith('cannacabana.com')) sessionStorage.setItem('cc_gift_guide_popup_dismissed', 'true');
+    } catch {
+      /* storage unavailable */
+    }
+  });
   const popup = page.locator('.altogether-popup-backdrop.is-visible');
   await page.addLocatorHandler(popup, async () => {
     await popup.locator('.altogether-popup-close, button[aria-label*="close" i]').first().click();
@@ -107,13 +120,13 @@ export async function autoClosePromoPopups(page: Page): Promise<void> {
 }
 
 /**
- * Stop the test (skip with a clear reason) when Cloudflare shows its bot check or rate limit page.
+ * Stop the test (skip with a clear reason) when the site shows its bot check or rate limit page (Shopify).
  * We never try to get around it.
  */
 export async function skipIfBlocked(page: Page, status?: number): Promise<void> {
   const title = await page.title().catch(() => '');
   const blocked = status === 429 || status === 403 || /verifying your connection|just a moment|attention required/i.test(title);
-  test.skip(blocked, `Blocked by Cloudflare bot check / rate limit (HTTP ${status}, "${title}"). Not bypassed by design; re-run later.`);
+  test.skip(blocked, `Blocked by the site's bot check / rate limit (HTTP ${status}, "${title}"). Not bypassed by design; check the Shopify signature, then re-run later.`);
 }
 
 /** Choose "Allow Only Strictly Necessary Cookies" if the cookie banner is shown. */
@@ -122,7 +135,7 @@ export async function acceptStrictlyNecessaryCookies(page: Page): Promise<void> 
   if (await btn.isVisible().catch(() => false)) await btn.click().catch(() => {});
 }
 
-/** Open a path (paced), checking the response and the Cloudflare block. */
+/** Open a path (paced), checking the response and the bot-check block. */
 export async function open(page: Page, path: string): Promise<void> {
   await pace(page);
   const res = await page.goto(path, { waitUntil: 'domcontentloaded' });
@@ -191,7 +204,7 @@ export async function cartItemCount(page: Page): Promise<number> {
   return cart.item_count as number;
 }
 
-/** Run an action that makes the page navigate (paced), and skip if Cloudflare blocks the new page. */
+/** Run an action that makes the page navigate (paced), and skip if the bot check blocks the new page. */
 export async function navigateBy(page: Page, action: () => Promise<unknown>): Promise<void> {
   await pace(page);
   const [response] = await Promise.all([
@@ -207,7 +220,6 @@ export async function addFirstProductToCart(page: Page): Promise<number> {
   const before = await cartItemCount(page);
   const add = page.getByRole('button', { name: /^add to cart$/i }).first();
   await expect(add, 'an "Add to Cart" button on the page').toBeVisible({ timeout: 30_000 });
-  await add.scrollIntoViewIfNeeded();
   await add.click();
   await expect.poll(() => cartItemCount(page), { message: 'cart item count after Add to Cart', timeout: 20_000 }).toBeGreaterThan(before);
   return cartItemCount(page);
@@ -248,7 +260,6 @@ export async function switchStoreBy(page: Page, button: Locator, storeId: string
 /** On the store locator, click "Shop Now" for a store and wait for the site to switch to it. */
 export async function shopNowFromLocator(page: Page, storeId: string): Promise<void> {
   const item = storeLocatorItem(page, storeId);
-  await item.scrollIntoViewIfNeeded();
   await switchStoreBy(page, item.getByRole('button', { name: /shop now/i }), storeId);
 }
 
@@ -258,4 +269,21 @@ export async function openHeaderStoreSelector(page: Page) {
   const modal = page.locator('.theme-modal-popup__store-update');
   await expect(modal, 'header store selector').toBeVisible();
   return modal;
+}
+
+/**
+ * In the open header store selector, search by postal code (as a customer would) so the list shows
+ * stores near the target, and return the target's "Shop Here" button. The list is otherwise sorted by
+ * distance from the visitor's IP, so the target store would not be in it.
+ */
+export async function findStoreInHeaderSelector(page: Page, modal: Locator, store: Store): Promise<Locator> {
+  if (!store.postal) throw new Error(`No postal code set for store ${store.name} (${store.id})`);
+  const search = modal.locator('#store_update_search');
+  await search.click();
+  await search.fill(store.postal);
+  const button = modal.locator(`button.shop-here-button[data-v="${store.id}"]:visible`).first();
+  await expect(button, `${store.name} offered in the header store selector`).toBeVisible({ timeout: 20_000 });
+  // The search suggestions can sit on top of the list: click the modal's heading to close them.
+  await modal.locator('.change__store-address .h3').click();
+  return button;
 }
