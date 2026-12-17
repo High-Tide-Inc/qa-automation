@@ -72,7 +72,8 @@ jobs:
                     {title: "Passed", value: (.total.passed|tostring)},
                     {title: "Failed", value: (.total.failed|tostring)},
                     {title: "Blocked by bot check", value: (.total.blocked|tostring)},
-                    {title: "Not automated yet", value: (.total.pending|tostring)}
+                    {title: "Manual by design", value: (.total.manual|tostring)},
+                    {title: "Planned next", value: (.total.planned|tostring)}
                   ]},
                   {type: "TextBlock", text: "By province", weight: "Bolder"},
                   {type: "FactSet", facts: [.byProvince[] | {title: .name, value: "\(.passed) passed, \(.failed) failed of \(.cases)"}]}

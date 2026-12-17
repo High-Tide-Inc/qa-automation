@@ -9,6 +9,17 @@ const outDir = process.argv[3] || 'cc-report';
 const cases = JSON.parse(fs.readFileSync(new URL('../data/cannacabana-web-cases.json', import.meta.url)));
 const PROVINCES = ['Alberta', 'Manitoba', 'Saskatchewan', 'Ontario', 'British Columbia'];
 const FLOWS = ['Account', 'Catalog', 'Store locator', 'Pricing', 'Elite exclusives', 'Cart pricing', 'Store switching', 'Checkout'];
+// Cases that stay manual by design (sign-up needs a new account and an email OTP each time; confirmed with QA).
+const MANUAL = new Set(['Web-01', 'Web-02', 'Web-03', 'Web-04', 'Web-05']);
+const MANUAL_NOTE = 'Stays manual: needs a new account and email OTP each time';
+// Why a case that is not automated yet is planned, by flow.
+const PLANNED_NOTE = {
+  'Cart pricing': 'Next batch: Elite membership in the cart (/pages/elite)',
+  Checkout: 'Next batch: opening checkout and Express Delivery (nothing is filled in or ordered)',
+};
+const notRun = (c) => MANUAL.has(c.id)
+  ? { status: 'Manual', error: '', note: MANUAL_NOTE }
+  : { status: 'Planned next', error: '', note: PLANNED_NOTE[c.flow] || 'Next batch' };
 
 // Collect results by Test Case ID (the test title starts with it, e.g. "Web-16 ...")
 const byId = {};
@@ -19,15 +30,16 @@ const walk = (suite) => {
     if (!m) continue;
     for (const t of spec.tests || []) {
       const last = (t.results || []).at(-1);
-      let status = 'Not automated';
+      let status = 'Planned next';
       const blocked = (t.annotations || []).some(a => a.type === 'skip' && /blocked by/i.test(a.description || ''));
       if (blocked) status = 'Blocked (bot check)';
-      else if (t.status === 'skipped' || !last) status = 'Not automated';
+      else if (t.status === 'skipped' || !last) status = 'Planned next';
       else if (t.status === 'expected') status = 'Passed';
       else if (t.status === 'flaky') status = 'Passed';
       else status = 'Failed';
       const err = last?.error?.message?.split('\n')[0]?.replace(/\u001b\[[0-9;]*m/g, '') || '';
       const note = (t.annotations || []).map(a => a.description).filter(Boolean).join('; ');
+      if (status === 'Planned next') continue; // placeholder (e.g. test.fixme): described by notRun() below
       byId[m[1]] = { status, error: err.slice(0, 200), note, duration: last?.duration || 0 };
     }
   }
@@ -35,13 +47,15 @@ const walk = (suite) => {
 const raw = fs.existsSync(resultsFile) ? JSON.parse(fs.readFileSync(resultsFile)) : { suites: [] };
 walk(raw);
 
-const rows = cases.map(c => ({ ...c, ...(byId[c.id] || { status: 'Not automated', error: '', note: 'Needs test accounts or test data' }) }));
+const rows = cases.map(c => ({ ...c, ...(byId[c.id] || notRun(c)) }));
 const count = (list) => ({
   cases: list.length,
   passed: list.filter(r => r.status === 'Passed').length,
   failed: list.filter(r => r.status === 'Failed').length,
   blocked: list.filter(r => r.status === 'Blocked (bot check)').length,
-  pending: list.filter(r => r.status === 'Not automated').length,
+  manual: list.filter(r => r.status === 'Manual').length,
+  planned: list.filter(r => r.status === 'Planned next').length,
+  get pending() { return this.manual + this.planned; }, // kept for older readers of cc-summary.json
 });
 const total = count(rows);
 const byProvince = PROVINCES.map(p => ({ name: p, ...count(rows.filter(r => r.province === p)) }));
@@ -56,13 +70,13 @@ fs.writeFileSync(path.join(outDir, 'cc-summary.json'), JSON.stringify({ runAt, t
 const md = [
   `**Canna Cabana web smoke tests: ${runAt}**`,
   ``,
-  `Automated: ${total.cases - total.pending} of ${total.cases} cases. Passed: ${total.passed}. Failed: ${total.failed}. Blocked by bot check: ${total.blocked}. Not automated yet: ${total.pending}.`,
+  `Automated: ${total.cases - total.pending} of ${total.cases} cases. Passed: ${total.passed}. Failed: ${total.failed}. Blocked by bot check: ${total.blocked}. Manual by design: ${total.manual}. Planned next: ${total.planned}.`,
   ``,
-  `| Province | Cases | Passed | Failed | Blocked | Not automated |`, `|---|---|---|---|---|---|`,
-  ...byProvince.map(x => `| ${x.name} | ${x.cases} | ${x.passed} | ${x.failed} | ${x.blocked} | ${x.pending} |`),
+  `| Province | Cases | Passed | Failed | Blocked | Manual | Planned |`, `|---|---|---|---|---|---|---|`,
+  ...byProvince.map(x => `| ${x.name} | ${x.cases} | ${x.passed} | ${x.failed} | ${x.blocked} | ${x.manual} | ${x.planned} |`),
   ``,
-  `| Flow | Cases | Passed | Failed | Blocked | Not automated |`, `|---|---|---|---|---|---|`,
-  ...byFlow.map(x => `| ${x.name} | ${x.cases} | ${x.passed} | ${x.failed} | ${x.blocked} | ${x.pending} |`),
+  `| Flow | Cases | Passed | Failed | Blocked | Manual | Planned |`, `|---|---|---|---|---|---|---|`,
+  ...byFlow.map(x => `| ${x.name} | ${x.cases} | ${x.passed} | ${x.failed} | ${x.blocked} | ${x.manual} | ${x.planned} |`),
   ...(failed.length ? ['', '**Failed**', ...failed.map(r => `- ${r.id} ${r.flow}, ${r.province}: ${r.error}`)] : []),
 ].join('\n');
 fs.writeFileSync(path.join(outDir, 'cc-summary.md'), md + '\n');
@@ -76,9 +90,9 @@ h1{font-size:22px;margin-bottom:4px}h2{font-size:16px;margin-top:28px}.sub{color
 .k{display:inline-block;margin:12px 24px 0 0}.k b{display:block;font-size:26px}
 table{border-collapse:collapse;width:100%;margin-top:8px}th,td{border:1px solid #BFBFBF;padding:6px 8px;text-align:left;vertical-align:top}th{background:#E7E6E6}</style></head><body>
 <h1>Canna Cabana Web Smoke Tests</h1><div class="sub">Automated run: ${esc(runAt)} · Site: cannacabana.com (read-only: no orders, payments or account changes)</div>
-<div><span class="k"><b>${total.cases}</b>Test cases</span><span class="k"><b>${total.passed}</b>Passed</span><span class="k"><b>${total.failed}</b>Failed</span><span class="k"><b>${total.blocked}</b>Blocked by bot check</span><span class="k"><b>${total.pending}</b>Not automated yet</span></div>
-<h2>Results by province</h2>${tbl(['Province', 'Cases', 'Passed', 'Failed', 'Blocked', 'Not automated'], byProvince.map(x => [x.name, x.cases, x.passed, x.failed, x.blocked, x.pending]))}
-<h2>Results by flow</h2>${tbl(['Flow', 'Cases', 'Passed', 'Failed', 'Blocked', 'Not automated'], byFlow.map(x => [x.name, x.cases, x.passed, x.failed, x.blocked, x.pending]))}
+<div><span class="k"><b>${total.cases}</b>Test cases</span><span class="k"><b>${total.passed}</b>Passed</span><span class="k"><b>${total.failed}</b>Failed</span><span class="k"><b>${total.blocked}</b>Blocked by bot check</span><span class="k"><b>${total.manual}</b>Manual (by design)</span><span class="k"><b>${total.planned}</b>Planned next</span></div>
+<h2>Results by province</h2>${tbl(['Province', 'Cases', 'Passed', 'Failed', 'Blocked', 'Manual', 'Planned'], byProvince.map(x => [x.name, x.cases, x.passed, x.failed, x.blocked, x.manual, x.planned]))}
+<h2>Results by flow</h2>${tbl(['Flow', 'Cases', 'Passed', 'Failed', 'Blocked', 'Manual', 'Planned'], byFlow.map(x => [x.name, x.cases, x.passed, x.failed, x.blocked, x.manual, x.planned]))}
 ${failed.length ? `<h2>Failed</h2>${tbl(['Case ID', 'Flow', 'Province', 'Error'], failed.map(r => [r.id, r.flow, r.province, r.error]))}` : ''}
 <h2>Detailed test cases</h2>${tbl(['Case ID', 'Flow', 'Province', 'Persona', 'Scenario / expected result', 'Status', 'Notes'], rows.map(r => [r.id, r.flow, r.province, r.persona, r.scenario, r.status, r.status === 'Failed' ? r.error : r.note]))}
 </body></html>`;
