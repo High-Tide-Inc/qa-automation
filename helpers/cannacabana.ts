@@ -200,6 +200,7 @@ export async function expectSelectedStore(page: Page, storeId: string): Promise<
 /** Current cart from Shopify's cart.json (read-only GET, same browser session). */
 export async function cartItemCount(page: Page): Promise<number> {
   const res = await page.request.get('/cart.json', { headers: SIGNATURE_HEADERS ?? {} });
+  test.skip(res.status() === 429, 'Blocked by the site\'s rate limit on /cart.json (HTTP 429). Not bypassed by design; re-run later.');
   expect(res.status(), 'cart.json status').toBe(200);
   const cart = await res.json();
   return cart.item_count as number;
@@ -366,3 +367,109 @@ export async function expectGuest(page: Page, storeId: string): Promise<void> {
   await expect(page.locator('#CustomerEmail:visible').first(), 'sign-in form offered to the guest').toBeVisible({ timeout: 20_000 });
 }
 
+
+// ---------------------------------------------------------------------------------------------
+// Prices, cart and checkout (cart changes only; the checkout step is opened, never filled or submitted).
+
+/** '$18.99' -> 18.99 */
+export function parsePrice(text: string | null | undefined): number {
+  const m = (text || '').replace(/,/g, '').match(/\$\s?(\d+(?:\.\d+)?)/);
+  if (!m) throw new Error(`No price in "${text}"`);
+  return Number(m[1]);
+}
+
+export interface ProductCard {
+  path: string;
+  title: string;
+  elite: boolean;
+  market: number;
+  member?: number;
+  elitePrice?: number;
+  buttons: string[];
+}
+
+/** Product cards on a collection page (default: edibles) with their listed prices and buttons. */
+export async function productCards(page: Page, storeId: string, collection = 'edibles'): Promise<ProductCard[]> {
+  await open(page, `/collections/${collection}?sID=${storeId}`);
+  const cards = page.locator('main .product-card-wrapper');
+  await expect(cards.first(), `products listed on /collections/${collection}`).toBeAttached({ timeout: 20_000 });
+  // Prices and the elite_product / no_elite class are filled in by script after the page loads.
+  // The price table has a header row ("Market | Member/Elite") whose cells reuse the price classes,
+  // so always read the cell that actually holds a $ amount.
+  await expect
+    .poll(() => cards.evaluateAll((cs) => cs.filter((c) => /elite/.test(c.className) && [...c.querySelectorAll('.js-market-price')].some((e) => /\$\s?\d/.test(e.textContent || ''))).length), {
+      message: 'product card prices loaded',
+      timeout: 30_000,
+    })
+    .toBeGreaterThan(0);
+  await page.waitForTimeout(1_500); // let the rest of the grid settle
+  const raw = await cards.evaluateAll((cs) =>
+    cs.map((c) => {
+      const t = (sel: string) => c.querySelector(sel)?.textContent?.trim() || null;
+      const price = (sel: string) =>
+        [...c.querySelectorAll(sel)].map((e) => e.textContent?.trim() || '').find((s) => /\$\s?\d/.test(s)) || null;
+      return {
+        path: (c.getAttribute('data-ref') || '').split('?')[0],
+        title: t('.card__heading') || '',
+        elite: c.classList.contains('elite_product'),
+        market: price('.js-market-price'),
+        member: price('.member-price:not(.hidden)'),
+        elitePrice: price('.elite-price'),
+        buttons: [...c.querySelectorAll('button, a.button, a[class*="join" i]')].map((b) => (b.textContent || '').trim()).filter(Boolean),
+      };
+    }),
+  );
+  return raw
+    .filter((r) => r.path && r.market)
+    .map((r) => ({
+      path: r.path,
+      title: r.title,
+      elite: r.elite,
+      market: parsePrice(r.market),
+      member: r.member ? parsePrice(r.member) : undefined,
+      elitePrice: r.elitePrice ? parsePrice(r.elitePrice) : undefined,
+      buttons: r.buttons,
+    }));
+}
+
+/** Empty the cart (this browser session / signed-in member's cart). */
+export async function clearCart(page: Page): Promise<void> {
+  // Sent from the page, as the site's own cart script does (a direct API call is answered with 429).
+  await page.waitForLoadState('load');
+  const status = await page.evaluate(async () => (await fetch('/cart/clear.js', { method: 'POST', headers: { Accept: 'application/json' } })).status);
+  test.skip(status === 429, 'Blocked by the site\'s rate limit on /cart/clear.js (HTTP 429). Not bypassed by design; re-run later.');
+  expect(status, 'cart/clear.js status').toBeLessThan(400);
+  await expect.poll(() => cartItemCount(page), { message: 'cart is empty' }).toBe(0);
+}
+
+/** Open a product page and add it to the cart with its "Add to Cart" button. */
+export async function addProductToCart(page: Page, path: string, storeId: string): Promise<void> {
+  await open(page, `${path}?sID=${storeId}`);
+  // Product pages also carry "Add to Cart" buttons for related / featured products: use the main product's own button.
+  const before = await cartItemCount(page);
+  const add = page.locator('button[id^="ProductSubmitButton-"][id$="__main"]').first();
+  await expect(add, `the "Add to Cart" button of ${path}`).toBeVisible({ timeout: 30_000 });
+  await add.click();
+  await expect.poll(() => cartItemCount(page), { message: 'cart item count after Add to Cart', timeout: 20_000 }).toBeGreaterThan(before);
+  const handle = path.split('/').pop();
+  const handles = await page.evaluate(async () => {
+    const r = await fetch('/cart.js', { headers: { Accept: 'application/json' } });
+    return r.ok ? ((await r.json()).items as { handle: string }[]).map((i) => i.handle) : null;
+  });
+  if (handles) expect(handles, 'the chosen product is in the cart').toContain(handle);
+}
+
+/** The price the cart page shows for its first line (after member / Elite pricing is applied). */
+export async function cartLinePrice(page: Page, storeId: string): Promise<number> {
+  await open(page, `/cart?sID=${storeId}`);
+  const price = page.locator('main .new_item_price_inr:visible').first();
+  await expect(price, 'cart line price').toBeVisible({ timeout: 20_000 });
+  await expect(price).toHaveText(/\$\s?\d/);
+  return parsePrice(await price.textContent());
+}
+
+/** On the cart page, click "Proceed to checkout" and check the checkout step opens. Nothing is filled in. */
+export async function expectCheckoutReachable(page: Page): Promise<void> {
+  await page.locator('#checkout-btn-1, main button:has-text("Proceed to checkout")').first().click();
+  await expect(page.getByRole('heading', { name: /personal information/i }).first(), 'checkout step shown').toBeVisible({ timeout: 30_000 });
+}
