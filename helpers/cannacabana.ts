@@ -1,8 +1,9 @@
 import { Locator, Page, expect, test } from '@playwright/test';
 
 /**
- * Canna Cabana (https://cannacabana.com) helpers. Live production: read-only only.
- * Never submit orders, payment details, sign-ins, sign-ups or address forms.
+ * Canna Cabana (https://cannacabana.com) helpers. Live production.
+ * Never submit orders, payment details, sign-ups or address forms. Sign-ins only with the QA test
+ * accounts from .env / GitHub secrets (CC_CLUB_*, CC_ELITE_*), never recorded in traces or videos.
  */
 
 export type ProvinceCode = 'AB' | 'MB' | 'SK' | 'ON' | 'BC';
@@ -287,3 +288,81 @@ export async function findStoreInHeaderSelector(page: Page, modal: Locator, stor
   await modal.locator('.change__store-address .h3').click();
   return button;
 }
+
+// ---------------------------------------------------------------------------------------------
+// Member accounts (Club / Elite). Credentials come from .env or GitHub secrets and are never logged.
+// Specs that sign in must turn off trace, video and screenshots (see tests/cannacabana/account.spec.ts).
+
+export type Persona = 'club' | 'elite';
+
+/** Elite membership is not offered in British Columbia. */
+export const PERSONAS_BY_PROVINCE: Record<ProvinceCode, Persona[]> = {
+  AB: ['club', 'elite'],
+  MB: ['club', 'elite'],
+  SK: ['club', 'elite'],
+  ON: ['club', 'elite'],
+  BC: ['club'],
+};
+
+function credentials(persona: Persona): { email: string; password: string } {
+  const prefix = persona === 'club' ? 'CC_CLUB' : 'CC_ELITE';
+  const email = process.env[`${prefix}_EMAIL`]?.trim();
+  const password = process.env[`${prefix}_PASSWORD`];
+  if (!email || !password) throw new Error(`${prefix}_EMAIL / ${prefix}_PASSWORD are not set (.env or GitHub secrets)`);
+  return { email, password };
+}
+
+/** Skip the test when the persona's credentials are not configured (e.g. a CI run without the secrets). */
+export function skipWithoutCredentials(persona: Persona): void {
+  const prefix = persona === 'club' ? 'CC_CLUB' : 'CC_ELITE';
+  test.skip(!process.env[`${prefix}_EMAIL`] || !process.env[`${prefix}_PASSWORD`], `${prefix}_EMAIL / ${prefix}_PASSWORD not set`);
+}
+
+/**
+ * Sign in on /account/login: email -> Continue -> password -> Continue (no OTP for existing accounts).
+ * If anything fails, the typed values are cleared before the error is reported.
+ */
+export async function signIn(page: Page, persona: Persona, storeId: string): Promise<void> {
+  const { email, password } = credentials(persona);
+  await open(page, `/account/login?sID=${storeId}`);
+  const emailField = page.locator('#CustomerEmail:visible').first();
+  const passwordField = page.locator('#CustomerPassword:visible').first();
+  const continueButton = () => page.locator('a.button:visible, button:visible').filter({ hasText: /^\s*continue\s*$/i }).first();
+  try {
+    await emailField.click();
+    await emailField.pressSequentially(email, { delay: 30 });
+    await continueButton().click();
+    await passwordField.waitFor({ timeout: 20_000 });
+    await passwordField.click();
+    await passwordField.pressSequentially(password, { delay: 30 });
+    await pace(page);
+    await continueButton().click();
+    await page.waitForURL(/\/account(?!\/login)/, { timeout: 30_000 });
+  } catch (error) {
+    await page.locator('#CustomerEmail, #CustomerPassword').evaluateAll((els) => els.forEach((e) => ((e as HTMLInputElement).value = ''))).catch(() => {});
+    throw new Error(`Sign-in as ${persona} member failed: ${(error as Error).message.split('\n')[0]}`);
+  }
+}
+
+/** The account page heading that names the membership. */
+export function membershipHeading(page: Page, persona: Persona): Locator {
+  const text = persona === 'elite' ? /you'?re an elite member/i : /you'?re a cabana club member/i;
+  return page.locator('main h2').filter({ hasText: text }).first();
+}
+
+/** Sign out with the account's "Sign out" link target. */
+export async function signOut(page: Page, storeId: string): Promise<void> {
+  await open(page, `/account/logout?sID=${storeId}`);
+}
+
+/**
+ * Guest experience: header offers "Log in", and opening /account sends the visitor away from the
+ * account page to sign in (the site redirects to /?return_url=/account and opens the login form).
+ */
+export async function expectGuest(page: Page, storeId: string): Promise<void> {
+  await expect(page.getByRole('link', { name: /^log in$/i }).first(), 'header shows "Log in"').toBeVisible({ timeout: 20_000 });
+  await open(page, `/account?sID=${storeId}`);
+  await expect(page, '/account sends a guest to sign in').toHaveURL(/\/account\/login|[?&]return_url=%2Faccount/);
+  await expect(page.locator('#CustomerEmail:visible').first(), 'sign-in form offered to the guest').toBeVisible({ timeout: 20_000 });
+}
+

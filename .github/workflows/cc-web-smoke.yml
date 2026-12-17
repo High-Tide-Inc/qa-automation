@@ -29,6 +29,10 @@ jobs:
           CC_SIGNATURE_INPUT: ${{ secrets.CC_SIGNATURE_INPUT }}
           CC_SIGNATURE: ${{ secrets.CC_SIGNATURE }}
           CC_SIGNATURE_AGENT: ${{ secrets.CC_SIGNATURE_AGENT }}
+          CC_CLUB_EMAIL: ${{ secrets.CC_CLUB_EMAIL }}
+          CC_CLUB_PASSWORD: ${{ secrets.CC_CLUB_PASSWORD }}
+          CC_ELITE_EMAIL: ${{ secrets.CC_ELITE_EMAIL }}
+          CC_ELITE_PASSWORD: ${{ secrets.CC_ELITE_PASSWORD }}
         run: npx playwright test --project=cc-web
 
       - name: Build daily summary
